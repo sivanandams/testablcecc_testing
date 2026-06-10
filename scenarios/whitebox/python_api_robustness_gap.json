@@ -1,0 +1,39 @@
+{
+  "id": "whitebox.python.api_robustness_gap",
+  "title": "Python API robustness gap",
+  "language": "python",
+  "description": "Small API-like module with missing validation around malformed inputs. It should produce signals around exception outcomes, boundary handling, and API robustness risk.",
+  "tags": [
+    "whitebox",
+    "api-robustness",
+    "boundary-tests",
+    "negative-control"
+  ],
+  "expected_signals": {
+    "api_robustness": "low",
+    "exception_outcome_mutation": "high_risk",
+    "boundary_coverage": "incomplete",
+    "condition_complexity": "medium",
+    "maintainability": "medium",
+    "test_detectability": "low"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# API Robustness Gap Scenario\n\nThis generated repository checks whether testable.cc detects weak input validation and incomplete boundary testing.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"api-robustness-gap-scenario\"\nversion = \"0.1.0\"\ndescription = \"API robustness fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/profile_api.py",
+      "content": "def normalize_profile(payload):\n    name = payload[\"name\"].strip()\n    email = payload[\"email\"].lower()\n    age = int(payload.get(\"age\", 0))\n\n    if \"@\" not in email:\n        return {\"ok\": False, \"error\": \"invalid_email\"}\n    if age < 13:\n        return {\"ok\": False, \"error\": \"too_young\"}\n\n    return {\"ok\": True, \"name\": name, \"email\": email, \"age\": age}\n"
+    },
+    {
+      "path": "tests/test_profile_api.py",
+      "content": "from profile_api import normalize_profile\n\n\ndef test_normalize_profile_accepts_valid_payload():\n    result = normalize_profile({\"name\": \" Ada \", \"email\": \"ADA@EXAMPLE.COM\", \"age\": \"34\"})\n    assert result == {\"ok\": True, \"name\": \"Ada\", \"email\": \"ada@example.com\", \"age\": 34}\n\n\ndef test_normalize_profile_rejects_invalid_email():\n    result = normalize_profile({\"name\": \"Ada\", \"email\": \"invalid\", \"age\": \"34\"})\n    assert result[\"ok\"] is False\n"
+    }
+  ]
+}
+

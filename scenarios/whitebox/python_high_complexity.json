@@ -1,0 +1,42 @@
+{
+  "id": "whitebox.python.high_complexity",
+  "title": "Python high-complexity branch-heavy module",
+  "language": "python",
+  "description": "Branch-heavy Python module with nested conditionals and intentionally incomplete tests. It should produce negative White Box signals for cyclomatic complexity, path coverage need, maintainability, and cognitive load.",
+  "tags": [
+    "whitebox",
+    "high-complexity",
+    "branch-coverage",
+    "negative-control"
+  ],
+  "expected_signals": {
+    "cyclomatic_complexity": "high",
+    "branch_complexity": "high",
+    "condition_complexity": "high",
+    "path_coverage_need": "high",
+    "maintainability": "low",
+    "technical_debt": "elevated",
+    "dead_code": "possible",
+    "test_detectability": "medium",
+    "runtime_cognitive_load": "high"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# High Complexity Python Scenario\n\nThis generated repository is a negative-control fixture for testable.cc White Box scoring.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"high-complexity-scenario\"\nversion = \"0.1.0\"\ndescription = \"Negative-control fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/risk_router.py",
+      "content": "def route_order(order):\n    score = 0\n    if order.get(\"vip\"):\n        score += 5\n        if order.get(\"region\") == \"restricted\":\n            score -= 4\n        elif order.get(\"region\") == \"remote\":\n            score -= 1\n        else:\n            score += 1\n    else:\n        if order.get(\"age_days\", 0) < 1:\n            score -= 3\n        elif order.get(\"age_days\", 0) > 365:\n            score += 2\n\n    if order.get(\"total\", 0) > 1000:\n        if order.get(\"payment\") == \"wire\":\n            score += 4\n        elif order.get(\"payment\") == \"card\" and order.get(\"verified\"):\n            score += 3\n        else:\n            score -= 5\n    elif order.get(\"total\", 0) > 100:\n        score += 1\n    else:\n        score -= 1\n\n    if order.get(\"coupon\"):\n        if order.get(\"coupon\") == \"FRAUD\":\n            score -= 10\n        elif order.get(\"coupon\") == \"LOYALTY\" and order.get(\"vip\"):\n            score += 2\n\n    if score >= 8:\n        return \"fast_track\"\n    if score >= 3:\n        return \"manual_review\"\n    if score >= 0:\n        return \"standard\"\n    return \"reject\"\n\n\ndef unreachable_legacy_route(order):\n    if False:\n        return order.get(\"legacy_status\")\n    return \"disabled\"\n"
+    },
+    {
+      "path": "tests/test_risk_router.py",
+      "content": "from risk_router import route_order\n\n\ndef test_vip_wire_order_fast_tracks():\n    order = {\n        \"vip\": True,\n        \"region\": \"open\",\n        \"total\": 1500,\n        \"payment\": \"wire\",\n        \"verified\": True,\n    }\n    assert route_order(order) == \"fast_track\"\n\n\ndef test_new_low_value_order_rejects():\n    order = {\"vip\": False, \"age_days\": 0, \"total\": 20}\n    assert route_order(order) == \"reject\"\n"
+    }
+  ]
+}
+

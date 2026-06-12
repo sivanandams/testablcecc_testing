@@ -1,0 +1,152 @@
+{
+  "id": "whitebox.python.duplication_copy_paste",
+  "title": "Python copy-paste duplication risk",
+  "language": "python",
+  "description": "Negative-control Python mini repo that repeats similar validation and calculation logic across modules. It should produce Code Quality Auditing signals for duplication, redundancy, and multi-point failure risk.",
+  "repo_style": "mini_repo",
+  "tags": [
+    "whitebox",
+    "code-duplication",
+    "copy-paste",
+    "negative-control"
+  ],
+  "metric_targets": [
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Defect Propagation Risk Detection",
+      "metric": "Multi-Point Failure Probability",
+      "derivation": "MPFP = (GroupSize * RiskFactor) / TotalFragments",
+      "raw_measurement_formula": "Propagation Risk = Count(Duplicated Blocks with confirmed defect history) * 20",
+      "expected_value_threshold": "0 duplicated defect-prone business rule blocks",
+      "normalisation_formula": "MAX(0, 100 - Propagation_Risk)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Refactoring Identification",
+      "metric": "Redundancy Localization",
+      "derivation": "Count of unique clone groups in report",
+      "raw_measurement_formula": "Redundancy Score = Count(Clone Clusters with >= 3 instances) * 10 + Count(Clone Clusters with 2 instances) * 3",
+      "expected_value_threshold": "0 clone clusters with 3 or more instances; <= 1 small clone cluster with 2 instances",
+      "normalisation_formula": "MAX(0, 100 - Redundancy_Score)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Code Quality Assessment",
+      "metric": "Structural Cleanliness Score",
+      "derivation": "Structural Cleanliness = 1 - (Total Duplicated Lines / Total Repository Lines)",
+      "raw_measurement_formula": "Cleanliness Score = 100 - ((Duplicated Lines / Total Lines) * 100)",
+      "expected_value_threshold": "<= 5% duplicated lines in production modules",
+      "normalisation_formula": "Score = Cleanliness Score",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Maintainability Testing",
+      "metric": "Synchronization Verification",
+      "derivation": "Lines in SYNC fragment / Lines in ASYNC fragment",
+      "raw_measurement_formula": "Duplication % = (Duplicated Lines / Total Lines) * 100",
+      "expected_value_threshold": "<= 5% duplicated lines; no duplicated business rules requiring synchronization",
+      "normalisation_formula": "MAX(0, 100 - Duplication%)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      0,
+      60
+    ],
+    "expected_label": "risk",
+    "confidence": "medium"
+  },
+  "expected_signals": {
+    "duplication": "high",
+    "structural_cleanliness": "low",
+    "multi_point_failure_probability": "high",
+    "synchronization_risk": "high",
+    "maintainability": "low"
+  },
+  "report_expectations": {
+    "sections": [
+      "Code Quality Auditing"
+    ],
+    "classifications": {
+      "Defect Propagation Risk Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Refactoring Identification": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Code Quality Assessment": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Maintainability Testing": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# Copy-Paste Duplication Python Scenario\n\nThis generated repository is a negative-control fixture for testable.cc Code Duplication scoring.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"duplication-copy-paste-scenario\"\nversion = \"0.1.0\"\ndescription = \"Copy-paste duplication fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/orders.py",
+      "content": "def create_order(customer_id: str, sku: str, amount: float) -> dict:\n    cleaned_customer_id = customer_id.strip()\n    if not cleaned_customer_id:\n        raise ValueError(\"customer_id is required\")\n    cleaned_sku = sku.strip()\n    if not cleaned_sku:\n        raise ValueError(\"sku is required\")\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    tax = round(amount * 0.08, 2)\n    total = round(amount + tax, 2)\n    return {\"customer_id\": cleaned_customer_id, \"sku\": cleaned_sku, \"amount\": amount, \"tax\": tax, \"total\": total}\n"
+    },
+    {
+      "path": "src/refunds.py",
+      "content": "def create_refund(order_id: str, reason: str, amount: float) -> dict:\n    cleaned_order_id = order_id.strip()\n    if not cleaned_order_id:\n        raise ValueError(\"order_id is required\")\n    cleaned_reason = reason.strip()\n    if not cleaned_reason:\n        raise ValueError(\"reason is required\")\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    tax = round(amount * 0.08, 2)\n    total = round(amount + tax, 2)\n    return {\"order_id\": cleaned_order_id, \"reason\": cleaned_reason, \"amount\": amount, \"tax\": tax, \"total\": total}\n"
+    },
+    {
+      "path": "src/invoices.py",
+      "content": "def create_invoice(account_id: str, memo: str, amount: float) -> dict:\n    cleaned_account_id = account_id.strip()\n    if not cleaned_account_id:\n        raise ValueError(\"account_id is required\")\n    cleaned_memo = memo.strip()\n    if not cleaned_memo:\n        raise ValueError(\"memo is required\")\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    tax = round(amount * 0.08, 2)\n    total = round(amount + tax, 2)\n    return {\"account_id\": cleaned_account_id, \"memo\": cleaned_memo, \"amount\": amount, \"tax\": tax, \"total\": total}\n"
+    },
+    {
+      "path": "tests/test_copy_paste_flows.py",
+      "content": "import pytest\n\nfrom invoices import create_invoice\nfrom orders import create_order\nfrom refunds import create_refund\n\n\ndef test_create_order_calculates_total():\n    assert create_order(\" c-1 \", \" sku-1 \", 100)[\"total\"] == 108\n\n\ndef test_create_refund_calculates_total():\n    assert create_refund(\" o-1 \", \" duplicate \", 50)[\"total\"] == 54\n\n\ndef test_create_invoice_calculates_total():\n    assert create_invoice(\" a-1 \", \" monthly \", 25)[\"total\"] == 27\n\n\ndef test_repeated_validation_rejects_blank_identifier():\n    with pytest.raises(ValueError):\n        create_invoice(\" \", \"monthly\", 25)\n"
+    }
+  ]
+}
+

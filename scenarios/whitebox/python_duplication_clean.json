@@ -1,0 +1,108 @@
+{
+  "id": "whitebox.python.duplication_clean",
+  "title": "Python low-duplication reusable module",
+  "language": "python",
+  "description": "Positive-control Python mini repo that centralizes shared validation logic to avoid copy-paste duplication. It should produce good White Box signals for structural cleanliness, synchronization, and maintainability.",
+  "repo_style": "mini_repo",
+  "tags": [
+    "whitebox",
+    "code-duplication",
+    "maintainability",
+    "positive-control"
+  ],
+  "metric_targets": [
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Code Quality Assessment",
+      "metric": "Structural Cleanliness Score",
+      "derivation": "Structural Cleanliness = 1 - (Total Duplicated Lines / Total Repository Lines)",
+      "raw_measurement_formula": "Cleanliness Score = 100 - ((Duplicated Lines / Total Lines) * 100)",
+      "expected_value_threshold": "<= 5% duplicated lines in production modules",
+      "normalisation_formula": "Score = Cleanliness Score",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Code Quality Auditing",
+      "technique": "Code Duplication",
+      "classification": "Maintainability Testing",
+      "metric": "Synchronization Verification",
+      "derivation": "Lines in SYNC fragment / Lines in ASYNC fragment",
+      "raw_measurement_formula": "Duplication % = (Duplicated Lines / Total Lines) * 100",
+      "expected_value_threshold": "<= 5% duplicated lines; no duplicated business rules requiring synchronization",
+      "normalisation_formula": "MAX(0, 100 - Duplication%)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      80,
+      100
+    ],
+    "expected_label": "good",
+    "confidence": "high"
+  },
+  "expected_signals": {
+    "duplication": "low",
+    "structural_cleanliness": "high",
+    "multi_point_failure_probability": "low",
+    "synchronization_risk": "low",
+    "maintainability": "high"
+  },
+  "report_expectations": {
+    "sections": [
+      "Code Quality Auditing"
+    ],
+    "classifications": {
+      "Code Quality Assessment": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          80,
+          100
+        ]
+      },
+      "Maintainability Testing": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          80,
+          100
+        ]
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# Low Duplication Python Scenario\n\nThis generated repository is a positive-control fixture for testable.cc Code Duplication scoring.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"duplication-clean-scenario\"\nversion = \"0.1.0\"\ndescription = \"Low duplication fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/validators.py",
+      "content": "def require_non_empty(value: str, field_name: str) -> str:\n    cleaned = value.strip()\n    if not cleaned:\n        raise ValueError(f\"{field_name} is required\")\n    return cleaned\n\n\ndef require_positive_amount(amount: float) -> float:\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    return amount\n"
+    },
+    {
+      "path": "src/orders.py",
+      "content": "from validators import require_non_empty, require_positive_amount\n\n\ndef create_order(customer_id: str, sku: str, amount: float) -> dict:\n    return {\n        \"customer_id\": require_non_empty(customer_id, \"customer_id\"),\n        \"sku\": require_non_empty(sku, \"sku\"),\n        \"amount\": require_positive_amount(amount),\n    }\n"
+    },
+    {
+      "path": "src/refunds.py",
+      "content": "from validators import require_non_empty, require_positive_amount\n\n\ndef create_refund(order_id: str, reason: str, amount: float) -> dict:\n    return {\n        \"order_id\": require_non_empty(order_id, \"order_id\"),\n        \"reason\": require_non_empty(reason, \"reason\"),\n        \"amount\": require_positive_amount(amount),\n    }\n"
+    },
+    {
+      "path": "tests/test_orders_and_refunds.py",
+      "content": "import pytest\n\nfrom orders import create_order\nfrom refunds import create_refund\n\n\ndef test_create_order_uses_shared_validation():\n    assert create_order(\" c-1 \", \" sku-1 \", 10) == {\n        \"customer_id\": \"c-1\",\n        \"sku\": \"sku-1\",\n        \"amount\": 10,\n    }\n\n\ndef test_create_refund_uses_shared_validation():\n    assert create_refund(\" o-1 \", \" duplicate \", 5) == {\n        \"order_id\": \"o-1\",\n        \"reason\": \"duplicate\",\n        \"amount\": 5,\n    }\n\n\ndef test_shared_validation_rejects_blank_fields():\n    with pytest.raises(ValueError, match=\"customer_id\"):\n        create_order(\" \", \"sku-1\", 10)\n\n\ndef test_shared_validation_rejects_non_positive_amount():\n    with pytest.raises(ValueError, match=\"amount\"):\n        create_refund(\"o-1\", \"duplicate\", 0)\n"
+    }
+  ]
+}
+

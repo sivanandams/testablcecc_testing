@@ -3,12 +3,59 @@
   "title": "Python low-complexity maintainable module",
   "language": "python",
   "description": "Small deterministic Python module with simple control flow and clear unit tests. It should produce positive White Box signals for maintainability, low cognitive load, and simple branch structure.",
+  "repo_style": "mini_repo",
   "tags": [
     "whitebox",
     "maintainability",
     "low-complexity",
     "positive-control"
   ],
+  "metric_targets": [
+    {
+      "testing_type": "Structural Analysis",
+      "technique": "Cyclomatic Complexity",
+      "classification": "Static Analysis Metric",
+      "metric": "Execution Path Integrity",
+      "derivation": "execution_path_integrity = functions_without_counterexample / max(total_functions_checked, 1)",
+      "raw_measurement_formula": "CC = E - N + 2P (E=edges, N=nodes, P=connected components)",
+      "expected_value_threshold": "<= 10 per function (lower is better)",
+      "normalisation_formula": "MAX(0, 100 - (((CC - 1) / 9) * 100)) capped 0-100",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Branch Coverage",
+      "classification": "Decision Outcome Verification",
+      "metric": "Branch Coverage %",
+      "derivation": "Branch Coverage % = percent_branches_covered",
+      "raw_measurement_formula": "Branch Coverage % = (Branches Hit / Total Branches) * 100",
+      "expected_value_threshold": ">= 70% branch coverage",
+      "normalisation_formula": "Score = Branch Coverage % [gate at 70%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Readability / Maintainability",
+      "technique": "Cognitive Complexity",
+      "classification": "Maintainability Evaluation",
+      "metric": "Technical Debt Impact",
+      "derivation": "Technical Debt Score = min(100, cognitive_complexity * 5)",
+      "raw_measurement_formula": "Debt Score = Count(Units with CogCC > 15) * 10 + Count(Units with CogCC 10-15) * 3",
+      "expected_value_threshold": "0 units exceeding CogCC 15; < 5 units in amber range (10-15)",
+      "normalisation_formula": "MAX(0, 100 - Debt_Score)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      75,
+      100
+    ],
+    "expected_label": "good",
+    "confidence": "high"
+  },
   "expected_signals": {
     "cyclomatic_complexity": "low",
     "branch_complexity": "low",
@@ -18,6 +65,45 @@
     "dead_code": "none_expected",
     "test_detectability": "high",
     "runtime_cognitive_load": "low"
+  },
+  "report_expectations": {
+    "sections": [
+      "Structural Analysis",
+      "Control Flow Testing",
+      "Readability / Maintainability"
+    ],
+    "classifications": {
+      "Static Analysis Metric": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          75,
+          100
+        ]
+      },
+      "Decision Outcome Verification": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          70,
+          100
+        ]
+      },
+      "Maintainability Evaluation": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          75,
+          100
+        ]
+      }
+    }
   },
   "files": [
     {
@@ -38,4 +124,3 @@
     }
   ]
 }
-

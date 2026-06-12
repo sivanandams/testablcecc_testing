@@ -3,12 +3,71 @@
   "title": "Python high-complexity branch-heavy module",
   "language": "python",
   "description": "Branch-heavy Python module with nested conditionals and intentionally incomplete tests. It should produce negative White Box signals for cyclomatic complexity, path coverage need, maintainability, and cognitive load.",
+  "repo_style": "mini_repo",
   "tags": [
     "whitebox",
     "high-complexity",
     "branch-coverage",
     "negative-control"
   ],
+  "metric_targets": [
+    {
+      "testing_type": "Structural Analysis",
+      "technique": "Cyclomatic Complexity",
+      "classification": "Decision Coverage",
+      "metric": "Decision Outcome Verification",
+      "derivation": "decision_coverage = covered_branches / max(num_branches, 1)",
+      "raw_measurement_formula": "Health Score = (Modules with MI >= 65 / Total Modules) * 100",
+      "expected_value_threshold": ">= 80% of modules in green zone (MI >= 65)",
+      "normalisation_formula": "Score = Health Score % [gate at 80%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Path Coverage",
+      "classification": "Partial Path Coverage Detection",
+      "metric": "Gap Identification",
+      "derivation": "Path Gap = missing_lines + missing_branches",
+      "raw_measurement_formula": "Path Gap % = (Partially or untested paths / Total Feasible Paths) * 100",
+      "expected_value_threshold": "< 40% of paths untested (60% floor)",
+      "normalisation_formula": "MAX(0, 100 - Path_Gap%)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Readability / Maintainability",
+      "technique": "Cognitive Complexity",
+      "classification": "Code Understandability Analysis",
+      "metric": "Human Cognitive Load",
+      "derivation": "Cognitive Load Score = cognitive_complexity * 5",
+      "raw_measurement_formula": "CogCC = sum of nesting-weighted increments for breaks in linear flow",
+      "expected_value_threshold": "<= 15 per unit (lower is better)",
+      "normalisation_formula": "MAX(0, 100 - (((CogCC - 1) / 14) * 100)) capped 0-100",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Statement Coverage",
+      "classification": "Dead Code Detection",
+      "metric": "Unreachable Logic Identification",
+      "derivation": "Dead Code = missing_lines",
+      "raw_measurement_formula": "Dead Code % = (Unexecuted Statements across all runs / Total Statements) * 100",
+      "expected_value_threshold": "< 2% dead code in production modules",
+      "normalisation_formula": "MAX(0, 100 - (Dead_Code% * 25))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      0,
+      55
+    ],
+    "expected_label": "poor",
+    "confidence": "medium"
+  },
   "expected_signals": {
     "cyclomatic_complexity": "high",
     "branch_complexity": "high",
@@ -19,6 +78,55 @@
     "dead_code": "possible",
     "test_detectability": "medium",
     "runtime_cognitive_load": "high"
+  },
+  "report_expectations": {
+    "sections": [
+      "Structural Analysis",
+      "Control Flow Testing",
+      "Readability / Maintainability"
+    ],
+    "classifications": {
+      "Decision Coverage": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Partial Path Coverage Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          60
+        ]
+      },
+      "Code Understandability Analysis": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          65
+        ]
+      },
+      "Dead Code Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      }
+    }
   },
   "files": [
     {
@@ -39,4 +147,3 @@
     }
   ]
 }
-

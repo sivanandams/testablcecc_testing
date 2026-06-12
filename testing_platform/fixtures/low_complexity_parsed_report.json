@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "Branch name": "main",
+    "Repo name": "whitebox.python.low_complexity",
+    "Run ID": "fixture-low-complexity"
+  },
+  "tables": [
+    {
+      "rows": [
+        {
+          "classification": "Static Analysis Metric",
+          "coverage": 95,
+          "evidence": [
+            "src/pricing.py line 1"
+          ],
+          "execution_status": "ok",
+          "result": "PASS",
+          "value": "95/100>= 75"
+        }
+      ],
+      "section": "Structural Analysis",
+      "technique": "Cyclomatic Complexity"
+    },
+    {
+      "rows": [
+        {
+          "classification": "Decision Outcome Verification",
+          "coverage": 90,
+          "evidence": [
+            "src/pricing.py line 1"
+          ],
+          "execution_status": "ok",
+          "result": "PASS",
+          "value": "90/100>= 70"
+        }
+      ],
+      "section": "Control Flow Testing",
+      "technique": "Branch Coverage"
+    },
+    {
+      "rows": [
+        {
+          "classification": "Maintainability Evaluation",
+          "coverage": 88,
+          "evidence": [
+            "src/pricing.py line 1"
+          ],
+          "execution_status": "ok",
+          "result": "PASS",
+          "value": "88/100>= 75"
+        }
+      ],
+      "section": "Readability / Maintainability",
+      "technique": "Cognitive Complexity"
+    }
+  ],
+  "title": "Taxonomy gate report fixture"
+}
+

@@ -3,12 +3,59 @@
   "title": "Python API robustness gap",
   "language": "python",
   "description": "Small API-like module with missing validation around malformed inputs. It should produce signals around exception outcomes, boundary handling, and API robustness risk.",
+  "repo_style": "mini_repo",
   "tags": [
     "whitebox",
     "api-robustness",
     "boundary-tests",
     "negative-control"
   ],
+  "metric_targets": [
+    {
+      "testing_type": "Security White-box Testing",
+      "technique": "Static Vulnerabilities (SAST)",
+      "classification": "Input Validation Testing",
+      "metric": "Entry Point Sanitization",
+      "derivation": "Entry Points = count(Semgrep injection-related results)",
+      "raw_measurement_formula": "Sanitization Coverage % = (Sanitized Entry Points / Total External Entry Points) * 100",
+      "expected_value_threshold": "100% of external entry points have input sanitization",
+      "normalisation_formula": "Score = Sanitization Coverage % [gate at 100%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Path Coverage",
+      "classification": "Exception Path Handling",
+      "metric": "Error Flow Verification",
+      "derivation": "Error Path Risk = missing_branches",
+      "raw_measurement_formula": "Exception Path Coverage % = (Exception / Error paths exercised / Total Exception Paths) * 100",
+      "expected_value_threshold": ">= 80% of exception paths exercised in test suite",
+      "normalisation_formula": "Score = Exception Path Coverage % [gate at 80%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Definition Coverage",
+      "classification": "Edge Case Handling",
+      "metric": "Null and Boundary Flow Analysis",
+      "derivation": "boundary_issue_ratio = functions_with_counterexample / max(total_functions_checked, 1)",
+      "raw_measurement_formula": "Null Flow Risk Score = Count(Definitions reaching a Use with no null/boundary guard) * 10",
+      "expected_value_threshold": "0 unguarded null or boundary flows from definition to use",
+      "normalisation_formula": "MAX(0, 100 - Null_Flow_Risk_Score)",
+      "execution_frequency": "Daily / Per Sprint",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      25,
+      70
+    ],
+    "expected_label": "risk",
+    "confidence": "medium"
+  },
   "expected_signals": {
     "api_robustness": "low",
     "exception_outcome_mutation": "high_risk",
@@ -16,6 +63,45 @@
     "condition_complexity": "medium",
     "maintainability": "medium",
     "test_detectability": "low"
+  },
+  "report_expectations": {
+    "sections": [
+      "Security White-box Testing",
+      "Control Flow Testing",
+      "Data Flow Testing"
+    ],
+    "classifications": {
+      "Input Validation Testing": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          65
+        ]
+      },
+      "Exception Path Handling": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          65
+        ]
+      },
+      "Edge Case Handling": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      }
+    }
   },
   "files": [
     {
@@ -36,4 +122,3 @@
     }
   ]
 }
-

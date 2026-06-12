@@ -3,7 +3,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .generator import DEFAULT_OUTPUT_DIR, discover_scenarios, generate_repo, summarize_scenario
+from .generator import (
+    DEFAULT_OUTPUT_DIR,
+    discover_scenarios,
+    generate_repo,
+    summarize_scenario,
+    validate_scenarios,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,6 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     generate_all_parser.add_argument("--root", type=Path, default=Path("scenarios"))
     generate_all_parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_DIR)
+
+    validate_parser = subparsers.add_parser("validate", help="Validate scenario files.")
+    validate_parser.add_argument("--root", type=Path, default=Path("scenarios"))
 
     return parser
 
@@ -48,7 +57,15 @@ def main() -> None:
             print(f"Generated {target}")
         return
 
+    if args.command == "validate":
+        errors = validate_scenarios(args.root)
+        if errors:
+            for error in errors:
+                print(error)
+            raise SystemExit(1)
+        print("All scenarios are valid.")
+        return
+
 
 if __name__ == "__main__":
     main()
-

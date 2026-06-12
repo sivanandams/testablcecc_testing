@@ -1,0 +1,167 @@
+{
+  "id": "whitebox.python.lint_violations",
+  "title": "Python lint and rule violation risk",
+  "language": "python",
+  "description": "Negative-control Python mini repo with intentionally unused variables, weak naming, style issues, and a long nested function. It should produce Static Code Analysis / Lint risk signals while still passing behavior tests.",
+  "repo_style": "mini_repo",
+  "tags": [
+    "whitebox",
+    "lint",
+    "rule-violations",
+    "negative-control"
+  ],
+  "metric_targets": [
+    {
+      "testing_type": "Static Code Analysis",
+      "technique": "Lint / Rule Violations",
+      "classification": "Rule Detection Test",
+      "metric": "Violation Density per KLOC",
+      "derivation": "N = total number of JSON objects (violations)",
+      "raw_measurement_formula": "Violation Density = (Errors * 3 + Warnings * 1) / (LOC / 1000)",
+      "expected_value_threshold": "0 blocking errors; < 10 warnings per KLOC",
+      "normalisation_formula": "MAX(0, 100 - (Errors * 5 + Warnings * 1))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Static Code Analysis",
+      "technique": "Lint / Rule Violations",
+      "classification": "Unused Variable Detection",
+      "metric": "Resource Waste Identification",
+      "derivation": "Total Duplicate Lines = SUM(endLine - line + 1)",
+      "raw_measurement_formula": "Dead Allocation % = (Unused Variables / Total Declared Variables) * 100",
+      "expected_value_threshold": "< 1% unused variable declarations per module",
+      "normalisation_formula": "MAX(0, 100 - (Dead_Allocation% * 50))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Static Code Analysis",
+      "technique": "Lint / Rule Violations",
+      "classification": "Naming Convention Validation",
+      "metric": "Semantic Consistency Score",
+      "derivation": "Semantic Consistency = 1 - (Unique Rule Types / Total Violations)",
+      "raw_measurement_formula": "Convention Violation Rate = (Naming Violations / Total Named Identifiers) * 100",
+      "expected_value_threshold": "< 2% naming convention violations across codebase",
+      "normalisation_formula": "MAX(0, 100 - (Convention_Violation_Rate * 25))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Static Code Analysis",
+      "technique": "Lint / Rule Violations",
+      "classification": "Complexity Rule Detection",
+      "metric": "Structural Threshold Monitoring",
+      "derivation": "Threshold Score = COUNT(duplicate lines > 10) / Total Violations",
+      "raw_measurement_formula": "Complexity Breach Count = Count(Functions exceeding nesting depth > 4 or length > 50 lines)",
+      "expected_value_threshold": "0 functions breaching nesting or length thresholds",
+      "normalisation_formula": "MAX(0, 100 - (Complexity_Breach_Count * 10))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Static Code Analysis",
+      "technique": "Lint / Rule Violations",
+      "classification": "Multiple Violations Detection",
+      "metric": "Aggregated Risk Assessment",
+      "derivation": "Risk Score = Total Violations * Average Duplicate Lines",
+      "raw_measurement_formula": "Hotfile Score = Count(Files with > 10 violations) * 15 + Count(Files with 5-10 violations) * 5",
+      "expected_value_threshold": "0 files with > 10 violations; < 5 files in amber range",
+      "normalisation_formula": "MAX(0, 100 - Hotfile_Score)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      0,
+      60
+    ],
+    "expected_label": "risk",
+    "confidence": "medium"
+  },
+  "expected_signals": {
+    "lint_violation_density": "high",
+    "unused_variables": "present",
+    "naming_consistency": "low",
+    "style_uniformity": "low",
+    "complexity_breaches": "present",
+    "hotfile_risk": "elevated"
+  },
+  "report_expectations": {
+    "sections": [
+      "Static Code Analysis"
+    ],
+    "classifications": {
+      "Rule Detection Test": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      },
+      "Unused Variable Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      },
+      "Naming Convention Validation": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      },
+      "Complexity Rule Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      },
+      "Multiple Violations Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# Lint Violations Python Scenario\n\nThis generated repository is a negative-control fixture for testable.cc lint and static code analysis scoring.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"lint-violations-scenario\"\nversion = \"0.1.0\"\ndescription = \"Lint violation fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/risky_processor.py",
+      "content": "def ProcessItem(x, y, mode, flag, region, user_type):\n    unused_total = x + y\n    unused_message = \"debug-only\"\n    result = 0\n    if mode == \"fast\":\n        if flag:\n            if region == \"us\":\n                if user_type == \"vip\":\n                    result = x + y\n                else:\n                    result = x - y\n            else:\n                if user_type == \"vip\":\n                    result = x * 2\n                else:\n                    result = y * 2\n        else:\n            if region == \"eu\":\n                if user_type == \"vip\":\n                    result = x + 10\n                else:\n                    result = y + 10\n            else:\n                result = x\n    elif mode == \"safe\":\n        if flag:\n            result = min(x, y)\n        else:\n            result = max(x, y)\n    else:\n        result = 0\n    return result\n\n\ndef badlyNamedHelper(value):\n    temp_unused = value * 100\n    if value < 0:\n        return 0\n    return value\n"
+    },
+    {
+      "path": "tests/test_risky_processor.py",
+      "content": "from risky_processor import ProcessItem, badlyNamedHelper\n\n\ndef test_process_item_fast_vip_us():\n    assert ProcessItem(5, 3, \"fast\", True, \"us\", \"vip\") == 8\n\n\ndef test_process_item_safe_mode():\n    assert ProcessItem(5, 3, \"safe\", False, \"eu\", \"standard\") == 5\n\n\ndef test_badly_named_helper_handles_negative_value():\n    assert badlyNamedHelper(-1) == 0\n"
+    }
+  ]
+}
+

@@ -8,7 +8,11 @@
     "title",
     "language",
     "description",
+    "repo_style",
+    "metric_targets",
+    "expected_score_model",
     "expected_signals",
+    "report_expectations",
     "files"
   ],
   "properties": {
@@ -25,15 +29,90 @@
     "description": {
       "type": "string"
     },
+    "repo_style": {
+      "type": "string",
+      "enum": [
+        "mini_repo",
+        "single_file",
+        "service_repo"
+      ]
+    },
     "tags": {
       "type": "array",
       "items": {
         "type": "string"
       }
     },
+    "metric_targets": {
+      "type": "array",
+      "description": "White Box taxonomy rows this scenario is intended to exercise.",
+      "items": {
+        "type": "object",
+        "required": [
+          "testing_type",
+          "technique",
+          "classification",
+          "metric",
+          "derivation",
+          "raw_measurement_formula",
+          "expected_value_threshold",
+          "normalisation_formula",
+          "execution_frequency"
+        ],
+        "properties": {
+          "testing_type": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "derivation": {
+            "type": "string"
+          },
+          "raw_measurement_formula": {
+            "type": "string"
+          },
+          "expected_value_threshold": {
+            "type": "string"
+          },
+          "normalisation_formula": {
+            "type": "string"
+          },
+          "execution_frequency": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "positive_control",
+              "negative_control",
+              "boundary_control",
+              "mixed_control"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "expected_score_model": {
+      "type": "object",
+      "description": "Expected ranges and labels, not exact scores. Exact testable.cc scoring can drift while metric behavior remains valid.",
+      "additionalProperties": true
+    },
     "expected_signals": {
       "type": "object",
       "description": "Metric-level expectations the Testing Platform will later compare against testable.cc output.",
+      "additionalProperties": true
+    },
+    "report_expectations": {
+      "type": "object",
+      "description": "Expected taxonomy-gate HTML sections, classifications, result labels, or coverage ranges.",
       "additionalProperties": true
     },
     "files": {
@@ -59,4 +138,3 @@
   },
   "additionalProperties": false
 }
-

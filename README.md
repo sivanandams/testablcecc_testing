@@ -14,13 +14,20 @@ The first implementation slice focuses on the Code Generation Engine for White B
 - Generate deterministic Python sample repositories.
 - Describe each generated repo with a scenario JSON file.
 - Encode expected metric signals such as low complexity, high complexity, branch coverage need, dead code, and maintainability risk.
+- Include positive and negative White Box scenarios for complexity, API robustness, code duplication, and lint/rule violations.
 - Store generated repositories locally under `generated-repos/`.
 
 ## Quick Start
 
 ```powershell
+python -m engine validate
 python -m engine generate --scenario scenarios/whitebox/python_low_complexity.json
+python -m engine generate-all
 python -m engine list-scenarios
+python -m testing_platform self-test --generated-root generated-repos
+python -m testing_platform parse-report --html C:\path\to\taxonomy-gate.html
+python -m testing_platform compare --expectations generated-repos\whitebox.python.low_complexity\TESTABLE_EXPECTATIONS.json --html C:\path\to\taxonomy-gate.html
+python -m testing_platform run-validation --report-map testing_platform\fixtures\report-map.sample.json
 ```
 
 Generated repos are intentionally ignored by git.
@@ -41,3 +48,14 @@ schemas/
 generated-repos/
 ```
 
+## Key Docs
+
+- `docs/code-generation-engine-spec.md`
+- `docs/user-manual.md`
+- `docs/mvp-status.md`
+- `docs/testable-output-contract.md`
+- `docs/testing-platform-parser.md`
+- `docs/expectation-comparator.md`
+- `docs/validation-runner.md`
+- `docs/generated-repo-self-test.md`
+- `docs/whitebox-taxonomy-summary.md`

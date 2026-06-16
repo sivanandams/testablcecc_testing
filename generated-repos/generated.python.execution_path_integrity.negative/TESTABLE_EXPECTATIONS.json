@@ -1,0 +1,66 @@
+{
+  "control_type": "negative",
+  "description": "Generated negative control scenario for Execution Path Integrity. Source classification: Static Analysis Metric.",
+  "expected_score_model": {
+    "confidence": "medium",
+    "expected_label": "needs_attention",
+    "white_box_score_range": [
+      0,
+      69
+    ]
+  },
+  "expected_signals": {
+    "control": "negative",
+    "fixture_family": "complexity",
+    "maintainability": "low",
+    "metric": "Execution Path Integrity",
+    "risk": "high",
+    "test_detectability": "low"
+  },
+  "generated_line_count": 1004,
+  "language": "python",
+  "language_version": "2.0",
+  "metric_targets": [
+    {
+      "classification": "Static Analysis Metric",
+      "derivation": "execution_path_integrity = (\nfunctions_without_counterexample / max(total_functions_checked, 1)\n)",
+      "execution_frequency": "Every Commit / PR",
+      "expected_value_threshold": "<= 10 per function (lower is better)",
+      "intent": "negative_control",
+      "metric": "Execution Path Integrity",
+      "normalisation_formula": "MAX(0, 100 \u2013 ((CC\u20131)/9 \u00d7 100)) capped 0\u2013100",
+      "raw_measurement_formula": "CC = E \u2013 N + 2P (E=edges, N=nodes, P=connected components)",
+      "technique": "Cyclomatic Complexity",
+      "testing_type": "Structural Analysis"
+    }
+  ],
+  "repo_style": "mini_repo",
+  "report_expectations": {
+    "classifications": {
+      "Static Analysis Metric": {
+        "coverage_range": [
+          0,
+          69
+        ],
+        "result": [
+          "WARN",
+          "FAIL"
+        ]
+      }
+    },
+    "sections": [
+      "Structural Analysis"
+    ]
+  },
+  "scenario_id": "generated.python.execution_path_integrity.negative",
+  "size_profile": "small",
+  "tags": [
+    "generated",
+    "whitebox",
+    "negative",
+    "structural_analysis",
+    "complexity"
+  ],
+  "target_lines": 1000,
+  "title": "Execution Path Integrity negative scenario"
+}

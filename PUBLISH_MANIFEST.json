@@ -1,0 +1,20 @@
+{
+  "branch": "Negative",
+  "control_type": "negative",
+  "language": "python",
+  "language_version": "2.0",
+  "repositories": [
+    {
+      "generated_line_count": 1004,
+      "path": "generated-repos\\generated.python.decision_outcome_verification.negative",
+      "scenario_id": "generated.python.decision_outcome_verification.negative"
+    },
+    {
+      "generated_line_count": 1004,
+      "path": "generated-repos\\generated.python.execution_path_integrity.negative",
+      "scenario_id": "generated.python.execution_path_integrity.negative"
+    }
+  ],
+  "size_profile": "small",
+  "target_lines": 1000
+}

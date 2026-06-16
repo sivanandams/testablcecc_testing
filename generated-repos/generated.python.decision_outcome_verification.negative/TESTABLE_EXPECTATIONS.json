@@ -1,0 +1,66 @@
+{
+  "control_type": "negative",
+  "description": "Generated negative control scenario for Decision Outcome Verification. Source classification: Decision Coverage.",
+  "expected_score_model": {
+    "confidence": "medium",
+    "expected_label": "needs_attention",
+    "white_box_score_range": [
+      0,
+      69
+    ]
+  },
+  "expected_signals": {
+    "control": "negative",
+    "fixture_family": "complexity",
+    "maintainability": "low",
+    "metric": "Decision Outcome Verification",
+    "risk": "high",
+    "test_detectability": "low"
+  },
+  "generated_line_count": 1004,
+  "language": "python",
+  "language_version": "2.0",
+  "metric_targets": [
+    {
+      "classification": "Decision Coverage",
+      "derivation": "decision_coverage = covered_branches / max(num_branches, 1)",
+      "execution_frequency": "Every Commit / PR",
+      "expected_value_threshold": ">= 80% of modules in green zone (MI >= 65)",
+      "intent": "negative_control",
+      "metric": "Decision Outcome Verification",
+      "normalisation_formula": "Score = Health Score % [gate at 80%]",
+      "raw_measurement_formula": "Health Score = (Modules with MI >= 65 / Total Modules) \u00d7 100",
+      "technique": "Cyclomatic Complexity",
+      "testing_type": "Structural Analysis"
+    }
+  ],
+  "repo_style": "mini_repo",
+  "report_expectations": {
+    "classifications": {
+      "Decision Coverage": {
+        "coverage_range": [
+          0,
+          69
+        ],
+        "result": [
+          "WARN",
+          "FAIL"
+        ]
+      }
+    },
+    "sections": [
+      "Structural Analysis"
+    ]
+  },
+  "scenario_id": "generated.python.decision_outcome_verification.negative",
+  "size_profile": "small",
+  "tags": [
+    "generated",
+    "whitebox",
+    "negative",
+    "structural_analysis",
+    "complexity"
+  ],
+  "target_lines": 1000,
+  "title": "Decision Outcome Verification negative scenario"
+}

@@ -1,0 +1,7 @@
+[project]
+name = "decision_outcome_verification-scenario"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

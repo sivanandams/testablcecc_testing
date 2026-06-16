@@ -1,0 +1,144 @@
+{
+  "id": "whitebox.python.statement_coverage_gap",
+  "title": "Python statement coverage gap",
+  "language": "python",
+  "description": "Negative-control Python mini repo with valid behavior tests that intentionally leave multiple production statements unexecuted. It should produce Control Flow Testing signals for statement coverage gaps and untested logic.",
+  "repo_style": "mini_repo",
+  "tags": [
+    "whitebox",
+    "statement-coverage",
+    "coverage-gap",
+    "negative-control"
+  ],
+  "metric_targets": [
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Statement Coverage",
+      "classification": "Dead Code Detection",
+      "metric": "Unreachable Logic Identification",
+      "derivation": "Dead Code = missing_lines",
+      "raw_measurement_formula": "Dead Code % = (Unexecuted Statements across all runs / Total Statements) * 100",
+      "expected_value_threshold": "< 2% dead code in production modules",
+      "normalisation_formula": "MAX(0, 100 - (Dead_Code% * 25))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Statement Coverage",
+      "classification": "Test Completeness Evaluation",
+      "metric": "Coverage Gap Analysis",
+      "derivation": "Coverage Gap = missing_lines / num_statements",
+      "raw_measurement_formula": "Gap Score = (Uncovered Statement Blocks / Total Statement Blocks) * 100",
+      "expected_value_threshold": "<= 10% uncovered statement blocks",
+      "normalisation_formula": "MAX(0, 100 - Gap_Score)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Statement Coverage",
+      "classification": "Code Execution Verification",
+      "metric": "Statement Coverage %",
+      "derivation": "Statement Coverage % = percent_covered",
+      "raw_measurement_formula": "Statement Coverage % = (Statements Executed / Total Statements) * 100",
+      "expected_value_threshold": ">= 80% statement coverage",
+      "normalisation_formula": "Score = Statement Coverage % [gate at 80%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Control Flow Testing",
+      "technique": "Statement Coverage",
+      "classification": "Basic Logic Validation",
+      "metric": "Surface-Level Correctness",
+      "derivation": "Basic Validation = percent_covered",
+      "raw_measurement_formula": "Smoke Pass Rate % = (Statements Executed without runtime error / Total Statements Executed) * 100",
+      "expected_value_threshold": "100% executed smoke paths complete without runtime error",
+      "normalisation_formula": "Score = Smoke Pass Rate % [gate at 100%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "mixed_control"
+    }
+  ],
+  "expected_score_model": {
+    "white_box_score_range": [
+      0,
+      65
+    ],
+    "expected_label": "risk",
+    "confidence": "medium"
+  },
+  "expected_signals": {
+    "statement_coverage": "low",
+    "coverage_gap": "high",
+    "dead_code": "present",
+    "unit_test_granularity": "low",
+    "basic_logic_validation": "medium"
+  },
+  "report_expectations": {
+    "sections": [
+      "Control Flow Testing"
+    ],
+    "classifications": {
+      "Dead Code Detection": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Test Completeness Evaluation": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          70
+        ]
+      },
+      "Code Execution Verification": {
+        "result": [
+          "FAIL",
+          "WARN"
+        ],
+        "coverage_range": [
+          0,
+          75
+        ]
+      },
+      "Basic Logic Validation": {
+        "result": [
+          "PASS",
+          "WARN"
+        ],
+        "coverage_range": [
+          50,
+          100
+        ]
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "content": "# Statement Coverage Gap Python Scenario\n\nThis generated repository is a negative-control fixture for testable.cc Statement Coverage scoring.\n"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "[project]\nname = \"statement-coverage-gap-scenario\"\nversion = \"0.1.0\"\ndescription = \"Statement coverage gap fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"
+    },
+    {
+      "path": "src/subscription_rules.py",
+      "content": "def calculate_discount(plan: str, months_active: int) -> int:\n    if plan == \"pro\" and months_active >= 12:\n        return 25\n    if plan == \"plus\" and months_active >= 6:\n        return 10\n    if plan == \"free\":\n        return 0\n    return 5\n\n\ndef cancellation_fee(plan: str, days_until_renewal: int) -> int:\n    if days_until_renewal <= 0:\n        return 0\n    if plan == \"pro\":\n        return 50\n    if plan == \"plus\":\n        return 20\n    return 0\n\n\ndef legacy_discount_code(user_segment: str) -> str:\n    if user_segment == \"student\":\n        return \"STUDENT10\"\n    if user_segment == \"nonprofit\":\n        return \"CARE20\"\n    return \"NONE\"\n\n\ndef unused_migration_path(account_state: str) -> str:\n    if account_state == \"archived\":\n        return \"manual_review\"\n    if account_state == \"locked\":\n        return \"support_ticket\"\n    return \"standard\"\n"
+    },
+    {
+      "path": "tests/test_subscription_rules.py",
+      "content": "from subscription_rules import calculate_discount\n\n\ndef test_calculate_discount_for_long_running_pro_account():\n    assert calculate_discount(\"pro\", 12) == 25\n\n\ndef test_calculate_discount_for_free_account():\n    assert calculate_discount(\"free\", 1) == 0\n"
+    }
+  ]
+}
+

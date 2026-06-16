@@ -1,0 +1,63 @@
+{
+  "id": "whitebox.python.mutation_weak",
+  "title": "Python mutation-weak broad assertions",
+  "language": "python",
+  "description": "Negative-control Python mini repo whose tests execute code but use broad assertions that would allow many logic mutants to survive.",
+  "repo_style": "mini_repo",
+  "tags": ["whitebox", "mutation", "weak-assertions", "negative-control"],
+  "metric_targets": [
+    {
+      "testing_type": "Mutation Testing",
+      "technique": "Mutation Score",
+      "classification": "Test Coverage Quality Validation",
+      "metric": "Test Rigor Assessment",
+      "derivation": "Test Rigor = (total jobs - surviving mutants) / total jobs",
+      "raw_measurement_formula": "Rigor Score = (Killed Mutants / Total Mutants Generated) * 100",
+      "expected_value_threshold": ">= 70% mutants killed",
+      "normalisation_formula": "Score = Rigor Score [gate at 70%]",
+      "execution_frequency": "Nightly / Per Sprint",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Mutation Testing",
+      "technique": "Mutation Score",
+      "classification": "Test Case Improvement Identification",
+      "metric": "Weak Spot Localization",
+      "derivation": "Weak Spots = surviving mutants",
+      "raw_measurement_formula": "Weak Spot Count = Count(Modules where Mutation Kill Rate < 50%)",
+      "expected_value_threshold": "0 modules with mutation kill rate below 50%",
+      "normalisation_formula": "MAX(0, 100 - (Weak_Spot_Count * 25))",
+      "execution_frequency": "Nightly / Per Sprint",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Mutation Testing",
+      "technique": "Mutation Score",
+      "classification": "Edge Case Detection",
+      "metric": "Boundary Mutant Analysis",
+      "derivation": "Boundary Weakness = count(TestOutcome.SURVIVED)",
+      "raw_measurement_formula": "Boundary Kill Rate % = (Boundary Operator Mutants Killed / Total Boundary Mutants) * 100",
+      "expected_value_threshold": ">= 80% boundary mutants killed",
+      "normalisation_formula": "Score = Boundary Kill Rate % [gate at 80%]",
+      "execution_frequency": "Nightly / Per Sprint",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {"white_box_score_range": [0, 65], "expected_label": "risk", "confidence": "medium"},
+  "expected_signals": {"mutation_score": "low", "assertion_strength": "weak", "surviving_mutants": "likely"},
+  "report_expectations": {
+    "sections": ["Mutation Testing"],
+    "classifications": {
+      "Test Coverage Quality Validation": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]},
+      "Test Case Improvement Identification": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]},
+      "Edge Case Detection": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]}
+    }
+  },
+  "files": [
+    {"path": "README.md", "content": "# Mutation Weak Python Scenario\n\nNegative-control fixture for mutation testing signals.\n"},
+    {"path": "pyproject.toml", "content": "[project]\nname = \"mutation-weak-scenario\"\nversion = \"0.1.0\"\ndescription = \"Mutation-weak fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"},
+    {"path": "src/eligibility.py", "content": "def discount_rate(age: int, loyalty_years: int) -> float:\n    if age >= 65:\n        return 0.20\n    if loyalty_years >= 5:\n        return 0.15\n    if loyalty_years >= 1:\n        return 0.05\n    return 0.0\n\n\ndef eligible_for_upgrade(plan: str, paid_invoices: int) -> bool:\n    if plan == \"free\":\n        return paid_invoices >= 3\n    if plan == \"plus\":\n        return paid_invoices >= 1\n    return False\n"},
+    {"path": "tests/test_eligibility.py", "content": "from eligibility import discount_rate, eligible_for_upgrade\n\n\ndef test_discount_rate_returns_a_number_for_typical_inputs():\n    assert isinstance(discount_rate(40, 2), float)\n    assert discount_rate(40, 2) >= 0\n\n\ndef test_upgrade_returns_boolean_for_typical_inputs():\n    assert isinstance(eligible_for_upgrade(\"free\", 3), bool)\n    assert isinstance(eligible_for_upgrade(\"plus\", 1), bool)\n"}
+  ]
+}
+

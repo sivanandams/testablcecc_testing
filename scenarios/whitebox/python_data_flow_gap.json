@@ -1,0 +1,68 @@
+{
+  "id": "whitebox.python.data_flow_gap",
+  "title": "Python data-flow gap and dead data risk",
+  "language": "python",
+  "description": "Negative-control Python mini repo with unused definitions, partial data-use testing, and an unguarded nullable flow. It should expose Data Flow Testing gaps.",
+  "repo_style": "mini_repo",
+  "tags": ["whitebox", "data-flow", "dead-data", "negative-control"],
+  "metric_targets": [
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Definition Coverage",
+      "classification": "Uncovered Definition Detection",
+      "metric": "Dead Data Identification",
+      "derivation": "dead_data_count = unused_variable + unused_import",
+      "raw_measurement_formula": "Dead Variable % = (Definitions with no reachable Use / Total Definitions) * 100",
+      "expected_value_threshold": "< 2% dead definitions",
+      "normalisation_formula": "MAX(0, 100 - (Dead_Variable% * 25))",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Uses Coverage",
+      "classification": "Partial Uses Coverage Detection",
+      "metric": "Data Flow Gap Analysis",
+      "derivation": "partial_uses = len([d for d in definitions if d.user_count == 0]) + len(missing_lines)",
+      "raw_measurement_formula": "Gap Score = (DU Pairs with no test exercise / Total DU Pairs) * 100",
+      "expected_value_threshold": "<= 20% unexercised DU pairs",
+      "normalisation_formula": "MAX(0, 100 - Gap_Score)",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "negative_control"
+    },
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Definition Coverage",
+      "classification": "Edge Case Handling",
+      "metric": "Null and Boundary Flow Analysis",
+      "derivation": "boundary_issue_ratio = functions_with_counterexample / max(total_functions_checked, 1)",
+      "raw_measurement_formula": "Null Flow Risk Score = Count(Definitions reaching a Use with no null/boundary guard) * 10",
+      "expected_value_threshold": "0 unguarded null or boundary flows from definition to use",
+      "normalisation_formula": "MAX(0, 100 - Null_Flow_Risk_Score)",
+      "execution_frequency": "Daily / Per Sprint",
+      "intent": "negative_control"
+    }
+  ],
+  "expected_score_model": {"white_box_score_range": [0, 65], "expected_label": "risk", "confidence": "medium"},
+  "expected_signals": {
+    "all_defs_coverage": "low",
+    "all_uses_coverage": "low",
+    "dead_data": "present",
+    "null_boundary_flow_risk": "high"
+  },
+  "report_expectations": {
+    "sections": ["Data Flow Testing"],
+    "classifications": {
+      "Uncovered Definition Detection": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]},
+      "Partial Uses Coverage Detection": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]},
+      "Edge Case Handling": {"result": ["FAIL", "WARN"], "coverage_range": [0, 70]}
+    }
+  },
+  "files": [
+    {"path": "README.md", "content": "# Data Flow Gap Python Scenario\n\nNegative-control fixture for testable.cc Data Flow Testing.\n"},
+    {"path": "pyproject.toml", "content": "[project]\nname = \"data-flow-gap-scenario\"\nversion = \"0.1.0\"\ndescription = \"Data-flow gap fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"},
+    {"path": "src/profile_merge.py", "content": "def merge_profile(primary: dict, secondary: dict | None) -> dict:\n    unused_shadow_copy = dict(primary)\n    calculated_score = len(primary.get(\"name\", \"\")) * 3\n    merged = {\"name\": primary.get(\"name\", \"\").strip()}\n\n    if secondary is not None:\n        merged[\"email\"] = secondary.get(\"email\", \"\").lower()\n    else:\n        merged[\"email\"] = \"\"\n\n    if primary.get(\"age\") is not None:\n        age_value = int(primary[\"age\"])\n        merged[\"adult\"] = age_value >= 18\n\n    return merged\n\n\ndef unsafe_domain(profile: dict) -> str:\n    email = profile.get(\"email\")\n    return email.split(\"@\", 1)[1]\n"},
+    {"path": "tests/test_profile_merge.py", "content": "from profile_merge import merge_profile\n\n\ndef test_merge_profile_covers_only_happy_path():\n    result = merge_profile({\"name\": \" Ada \", \"age\": \"34\"}, {\"email\": \"ADA@EXAMPLE.COM\"})\n    assert result[\"name\"] == \"Ada\"\n    assert result[\"email\"] == \"ada@example.com\"\n    assert result[\"adult\"] is True\n"}
+  ]
+}
+

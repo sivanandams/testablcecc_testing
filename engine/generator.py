@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -17,12 +17,6 @@ def generate_repo(scenario_path: Path, output_root: Path = DEFAULT_OUTPUT_DIR) -
     scenario = load_scenario(scenario_path)
     target = output_root / scenario.output_dir_name
 
-    if target.exists():
-        for path in sorted(target.rglob("*"), reverse=True):
-            if path.is_file():
-                path.unlink()
-            elif path.is_dir():
-                path.rmdir()
     target.mkdir(parents=True, exist_ok=True)
 
     for generated in scenario.files:
@@ -48,6 +42,7 @@ def generate_repo(scenario_path: Path, output_root: Path = DEFAULT_OUTPUT_DIR) -
     )
 
     return target
+
 
 
 def summarize_scenario(path: Path) -> str:
@@ -109,3 +104,7 @@ def validate_scenarios(root: Path = Path("scenarios")) -> list[str]:
                 errors.append(f"{scenario_path}: files[{index}] must include path and content")
 
     return errors
+
+
+
+

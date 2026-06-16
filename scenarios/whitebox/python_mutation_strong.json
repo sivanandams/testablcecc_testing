@@ -1,0 +1,50 @@
+{
+  "id": "whitebox.python.mutation_strong",
+  "title": "Python mutation-strong assertions",
+  "language": "python",
+  "description": "Positive-control Python mini repo with precise assertions for boundary and semantic behavior. It should produce good Mutation Testing signals.",
+  "repo_style": "mini_repo",
+  "tags": ["whitebox", "mutation", "strong-assertions", "positive-control"],
+  "metric_targets": [
+    {
+      "testing_type": "Mutation Testing",
+      "technique": "Mutation Score",
+      "classification": "Fault Detection Capability",
+      "metric": "Logic Error Sensitivity",
+      "derivation": "Logic Error Sensitivity = (total jobs - surviving mutants) / total jobs",
+      "raw_measurement_formula": "Mutation Kill Rate % = (Killed Mutants / Total Non-Equivalent Mutants) * 100",
+      "expected_value_threshold": ">= 70% mutation kill rate",
+      "normalisation_formula": "Score = Mutation Kill Rate % [gate at 70%]",
+      "execution_frequency": "Nightly / Per Sprint",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Mutation Testing",
+      "technique": "Mutation Score",
+      "classification": "Edge Case Detection",
+      "metric": "Boundary Mutant Analysis",
+      "derivation": "Boundary Weakness = count(TestOutcome.SURVIVED)",
+      "raw_measurement_formula": "Boundary Kill Rate % = (Boundary Operator Mutants Killed / Total Boundary Mutants) * 100",
+      "expected_value_threshold": ">= 80% boundary mutants killed",
+      "normalisation_formula": "Score = Boundary Kill Rate % [gate at 80%]",
+      "execution_frequency": "Nightly / Per Sprint",
+      "intent": "positive_control"
+    }
+  ],
+  "expected_score_model": {"white_box_score_range": [75, 100], "expected_label": "good", "confidence": "high"},
+  "expected_signals": {"mutation_score": "high", "assertion_strength": "high", "boundary_mutants": "killed"},
+  "report_expectations": {
+    "sections": ["Mutation Testing"],
+    "classifications": {
+      "Fault Detection Capability": {"result": ["PASS", "WARN"], "coverage_range": [75, 100]},
+      "Edge Case Detection": {"result": ["PASS", "WARN"], "coverage_range": [75, 100]}
+    }
+  },
+  "files": [
+    {"path": "README.md", "content": "# Mutation Strong Python Scenario\n\nPositive-control fixture for mutation testing signals.\n"},
+    {"path": "pyproject.toml", "content": "[project]\nname = \"mutation-strong-scenario\"\nversion = \"0.1.0\"\ndescription = \"Mutation-strong fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"},
+    {"path": "src/thresholds.py", "content": "def classify_score(score: int) -> str:\n    if score < 0 or score > 100:\n        raise ValueError(\"score must be between 0 and 100\")\n    if score >= 90:\n        return \"excellent\"\n    if score >= 70:\n        return \"passing\"\n    return \"review\"\n\n\ndef can_launch(score: int, blockers: int) -> bool:\n    if blockers > 0:\n        return False\n    return score >= 70\n"},
+    {"path": "tests/test_thresholds.py", "content": "import pytest\n\nfrom thresholds import can_launch, classify_score\n\n\ndef test_classify_score_boundaries():\n    assert classify_score(69) == \"review\"\n    assert classify_score(70) == \"passing\"\n    assert classify_score(89) == \"passing\"\n    assert classify_score(90) == \"excellent\"\n\n\ndef test_classify_score_rejects_out_of_range_values():\n    with pytest.raises(ValueError):\n        classify_score(-1)\n    with pytest.raises(ValueError):\n        classify_score(101)\n\n\ndef test_can_launch_requires_passing_score_and_no_blockers():\n    assert can_launch(70, 0) is True\n    assert can_launch(69, 0) is False\n    assert can_launch(100, 1) is False\n"}
+  ]
+}
+

@@ -31,3 +31,6 @@ Current Python scenarios cover:
 - Data Flow Testing / Null and Boundary Flow
 - Code Quality Auditing / Code Duplication
 - Static Code Analysis / Lint and Rule Violations
+- Control Flow Testing / Statement Coverage
+- Data Flow Testing / All-Defs and All-Uses Coverage
+- Mutation Testing / Mutation Score

@@ -1,0 +1,68 @@
+{
+  "id": "whitebox.python.data_flow_safe",
+  "title": "Python safe data-flow coverage",
+  "language": "python",
+  "description": "Positive-control Python mini repo where definitions are used in computations and predicates with null/boundary guards. It should produce good Data Flow Testing signals.",
+  "repo_style": "mini_repo",
+  "tags": ["whitebox", "data-flow", "all-defs", "all-uses", "positive-control"],
+  "metric_targets": [
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Definition Coverage",
+      "classification": "Variable Definition Detection",
+      "metric": "All-Defs Coverage %",
+      "derivation": "all_defs_coverage = (used_definitions / max(definitions, 1)) * 100",
+      "raw_measurement_formula": "All-Defs Coverage % = (Definition Points Covered / Total Definition Points) * 100",
+      "expected_value_threshold": ">= 80% definition points covered",
+      "normalisation_formula": "Score = All-Defs Coverage % [gate at 80%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Uses Coverage",
+      "classification": "All-Uses Coverage Verification",
+      "metric": "Comprehensive Data Proofing",
+      "derivation": "all_uses_coverage = covered_lines / num_statements",
+      "raw_measurement_formula": "Full DU Verification % = (DU Pairs with both C-Use and P-Use tested / Total DU Pairs) * 100",
+      "expected_value_threshold": ">= 80% DU pairs exercised",
+      "normalisation_formula": "Score = Full DU Verification % [gate at 80%]",
+      "execution_frequency": "Every Commit / PR",
+      "intent": "positive_control"
+    },
+    {
+      "testing_type": "Data Flow Testing",
+      "technique": "All Definition Coverage",
+      "classification": "Edge Case Handling",
+      "metric": "Null and Boundary Flow Analysis",
+      "derivation": "boundary_issue_ratio = functions_with_counterexample / max(total_functions_checked, 1)",
+      "raw_measurement_formula": "Null Flow Risk Score = Count(Definitions reaching a Use with no null/boundary guard) * 10",
+      "expected_value_threshold": "0 unguarded null or boundary flows from definition to use",
+      "normalisation_formula": "MAX(0, 100 - Null_Flow_Risk_Score)",
+      "execution_frequency": "Daily / Per Sprint",
+      "intent": "positive_control"
+    }
+  ],
+  "expected_score_model": {"white_box_score_range": [80, 100], "expected_label": "good", "confidence": "high"},
+  "expected_signals": {
+    "all_defs_coverage": "high",
+    "all_uses_coverage": "high",
+    "dead_data": "none_expected",
+    "null_boundary_flow_risk": "low"
+  },
+  "report_expectations": {
+    "sections": ["Data Flow Testing"],
+    "classifications": {
+      "Variable Definition Detection": {"result": ["PASS", "WARN"], "coverage_range": [80, 100]},
+      "All-Uses Coverage Verification": {"result": ["PASS", "WARN"], "coverage_range": [80, 100]},
+      "Edge Case Handling": {"result": ["PASS", "WARN"], "coverage_range": [80, 100]}
+    }
+  },
+  "files": [
+    {"path": "README.md", "content": "# Safe Data Flow Python Scenario\n\nPositive-control fixture for testable.cc Data Flow Testing.\n"},
+    {"path": "pyproject.toml", "content": "[project]\nname = \"data-flow-safe-scenario\"\nversion = \"0.1.0\"\ndescription = \"Safe data-flow fixture for testable.cc\"\nrequires-python = \">=3.10\"\n\n[tool.pytest.ini_options]\npythonpath = [\"src\"]\n"},
+    {"path": "src/account_summary.py", "content": "def summarize_account(profile: dict, transactions: list[dict]) -> dict:\n    account_id = str(profile.get(\"account_id\", \"\")).strip()\n    if not account_id:\n        raise ValueError(\"account_id is required\")\n\n    active_transactions = [item for item in transactions if item.get(\"status\") == \"posted\"]\n    total_amount = sum(float(item.get(\"amount\", 0)) for item in active_transactions)\n    transaction_count = len(active_transactions)\n    average_amount = total_amount / transaction_count if transaction_count else 0.0\n    risk_band = \"review\" if total_amount < 0 else \"normal\"\n\n    return {\n        \"account_id\": account_id,\n        \"transaction_count\": transaction_count,\n        \"total_amount\": round(total_amount, 2),\n        \"average_amount\": round(average_amount, 2),\n        \"risk_band\": risk_band,\n    }\n"},
+    {"path": "tests/test_account_summary.py", "content": "import pytest\n\nfrom account_summary import summarize_account\n\n\ndef test_summarize_account_uses_definitions_in_output_and_predicates():\n    result = summarize_account(\n        {\"account_id\": \" acct-1 \"},\n        [{\"status\": \"posted\", \"amount\": 10}, {\"status\": \"pending\", \"amount\": 99}],\n    )\n    assert result == {\n        \"account_id\": \"acct-1\",\n        \"transaction_count\": 1,\n        \"total_amount\": 10.0,\n        \"average_amount\": 10.0,\n        \"risk_band\": \"normal\",\n    }\n\n\ndef test_summarize_account_handles_empty_transactions():\n    result = summarize_account({\"account_id\": \"acct-1\"}, [])\n    assert result[\"average_amount\"] == 0.0\n\n\ndef test_summarize_account_rejects_missing_account_id():\n    with pytest.raises(ValueError, match=\"account_id\"):\n        summarize_account({\"account_id\": \" \"}, [])\n"}
+  ]
+}
+

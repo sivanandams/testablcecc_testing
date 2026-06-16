@@ -1,0 +1,135 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>testable.cc Testing Console</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">tc</div>
+          <div>
+            <h1>Testing Console</h1>
+            <p>testable.cc validation MVP</p>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Workflow">
+          <a href="#workflow" class="active">Workflow</a>
+          <a href="#scenarios">Scenarios</a>
+          <a href="#report">Report</a>
+        </nav>
+
+        <div class="status-panel">
+          <span class="label">Project</span>
+          <strong id="project-state">Loading</strong>
+          <small id="project-root"></small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h2>Validation Run</h2>
+            <p id="last-run">Ready</p>
+          </div>
+          <button id="refresh-button" class="icon-button" title="Refresh status" aria-label="Refresh status">
+            <span aria-hidden="true">â†»</span>
+          </button>
+        </header>
+
+        <section id="workflow" class="metrics-grid">
+          <article class="metric-tile">
+            <span>Scenarios</span>
+            <strong id="scenario-count">0</strong>
+          </article>
+          <article class="metric-tile">
+            <span>Generated Repos</span>
+            <strong id="generated-count">0</strong>
+          </article>
+          <article class="metric-tile">
+            <span>Mapped Reports</span>
+            <strong id="mapped-count">0</strong>
+          </article>
+          <article class="metric-tile result">
+            <span>Final Status</span>
+            <strong id="final-status">Not run</strong>
+          </article>
+        </section>
+
+        <section class="workflow-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Run Controls</h3>
+              <p>Generate repos, collect testable.cc reports, and compare expected vs actual results.</p>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label for="reports-root">testable.cc report folder</label>
+            <input id="reports-root" value="reports/testable" spellcheck="false">
+          </div>
+
+          <div class="actions">
+            <button data-action="generate" class="primary">Generate Code</button>
+            <input id="codegen-template-upload" class="file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <button data-action="self-test">Self-Test Repos</button>
+            <button data-action="discover">Discover Reports</button>
+            <button data-action="validate" class="primary">Validate & Render</button>
+          </div>
+
+          <div class="run-log" id="run-log" aria-live="polite"></div>
+        </section>
+
+        <section id="scenarios" class="content-section">
+          <div class="section-heading">
+            <h3>Scenario Queue</h3>
+            <span id="scenario-validation"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Language</th>
+                  <th>Classification</th>
+                  <th>Generated Repo</th>
+                </tr>
+              </thead>
+              <tbody id="scenario-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <section id="self-test-evidence" class="content-section evidence-section">
+          <div class="section-heading">
+            <div>
+              <h3>Self-Test Evidence</h3>
+              <span id="self-test-summary">Run Self-Test Repos to collect evidence.</span>
+            </div>
+          </div>
+          <div id="self-test-list" class="evidence-list"></div>
+        </section>
+        <section id="report" class="content-section report-section">
+          <div class="section-heading">
+            <div>
+              <h3>Validation Report</h3>
+              <span id="report-path"></span>
+            </div>
+            <a id="download-excel" class="download-button" href="/api/report.xlsx" download>Download Excel</a>
+          </div>
+          <pre id="report-preview">No report rendered yet.</pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
+
+

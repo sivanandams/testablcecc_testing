@@ -1,4 +1,4 @@
-# User Manual
+﻿# User Manual
 
 ## Purpose
 
@@ -49,7 +49,7 @@ The current implementation supports:
 - Comparing parsed or raw `taxonomy-gate*.html` reports against scenario expectations.
 - Manual execution of `testable.cc` against generated repositories.
 
-The current implementation is CLI-based. The login UI, language-selection UI, repository upload, and direct `testable.cc` handoff are not implemented yet.
+The current implementation has both CLI commands and a local MVP browser UI. Login, language selection, repository upload, and direct `testable.cc` handoff are not implemented yet.
 
 ## Prerequisites
 
@@ -101,6 +101,22 @@ In the final app, `generated mini repo` will be pushed to a real source control 
 
 ## Step 1: List Available Scenarios
 
+Optional UI path:
+
+```powershell
+python -m ui_app.server
+```
+
+Open:
+
+```text
+http://127.0.0.1:8765
+```
+
+The UI lists the current scenario queue and lets you run the same MVP workflow from the browser.
+
+CLI path:
+
 Run:
 
 ```powershell
@@ -117,6 +133,12 @@ whitebox.python.duplication_clean
 whitebox.python.duplication_copy_paste
 whitebox.python.lint_clean
 whitebox.python.lint_violations
+whitebox.python.statement_coverage_complete
+whitebox.python.statement_coverage_gap
+whitebox.python.data_flow_safe
+whitebox.python.data_flow_gap
+whitebox.python.mutation_strong
+whitebox.python.mutation_weak
 ```
 
 Current language support:
@@ -336,7 +358,25 @@ The command exits with:
 
 ## Step 10: Run MVP Validation Summary
 
-Use a report map to connect scenario ids to existing reports:
+Use a report map to connect scenario ids to existing reports.
+
+Recommended folder layout for real `testable.cc` reports:
+
+```text
+reports/testable/
+  whitebox.python.low_complexity/
+    taxonomy-gate-abc.html
+  whitebox.python.high_complexity/
+    taxonomy-gate-def.html
+```
+
+Build the report map automatically:
+
+```powershell
+python -m testing_platform discover-reports --reports-root reports\testable --output reports\report-map.json
+```
+
+The generated map looks like:
 
 ```json
 {
@@ -350,15 +390,44 @@ Run:
 python -m testing_platform run-validation --report-map reports\report-map.json --output reports\validation-summary.json
 ```
 
-For the built-in sample fixture:
+Recommended combined command:
 
 ```powershell
-python -m testing_platform run-validation --report-map testing_platform\fixtures\report-map.sample.json --output reports\validation-summary.json
+python -m testing_platform run-validation --testable-reports-root reports\testable --output reports\validation-summary.json --render-report reports\validation-report.md
 ```
 
 The runner generates scenario repositories, runs generated-repo self-tests, parses mapped reports when needed, runs the comparator, and writes one summary JSON.
 
 This is the CLI equivalent of the future app's final validation-report step.
+
+UI path:
+
+1. Start `python -m ui_app.server`.
+2. Open `http://127.0.0.1:8765`.
+3. Confirm the report folder is `reports/testable`.
+4. Select `Discover Reports`.
+5. Select `Validate & Render`.
+
+The UI updates the scenario counts, mapped report count, final status, and rendered report preview.
+
+## Step 11: Render a Simple Validation Report
+
+Render the JSON validation summary into a simple Markdown report:
+
+```powershell
+python -m testing_platform render-report --summary reports\validation-summary.json --output reports\validation-report.md
+```
+
+If you used `--render-report` with `run-validation`, this step is already done.
+
+The report shows:
+
+- generated code path
+- expected result
+- actual `testable.cc` result from the parsed report
+- final pass/fail summary
+
+From the UI, use `Download Excel` in the Validation Report card to download the same report as an `.xlsx` workbook.
 
 ## Scenario Meanings
 
@@ -439,6 +508,67 @@ This scenario intentionally includes unused variables, weak naming, and nested/l
 - complexity threshold breaches
 - aggregated hotfile risk
 
+### whitebox.python.statement_coverage_complete
+
+Positive control.
+
+This scenario has focused tests that exercise the production statements. It should score well for:
+
+- unit testing support
+- coverage gap analysis
+- statement coverage percentage
+
+### whitebox.python.statement_coverage_gap
+
+Negative control.
+
+This scenario intentionally leaves multiple production functions and statements unexecuted by tests. It should expose:
+
+- dead code or unexecuted logic
+- statement coverage gaps
+- low test completeness
+- partial basic logic validation
+
+### whitebox.python.data_flow_safe
+
+Positive control.
+
+This scenario exercises definitions and uses with safe null/boundary handling. It should score well for:
+
+- all-defs coverage
+- all-uses verification
+- null and boundary flow safety
+
+### whitebox.python.data_flow_gap
+
+Negative control.
+
+This scenario intentionally includes unused definitions, partial data-use testing, and an unguarded nullable flow. It should expose:
+
+- dead data
+- partial use coverage gaps
+- unsafe null/boundary data flow
+
+### whitebox.python.mutation_strong
+
+Positive control.
+
+This scenario uses precise boundary and semantic assertions. It should score well for:
+
+- logic error sensitivity
+- test rigor
+- boundary mutant detection
+
+### whitebox.python.mutation_weak
+
+Negative control.
+
+This scenario executes code but uses broad assertions that allow many logic changes to survive. It should expose:
+
+- weak assertion strength
+- likely surviving mutants
+- boundary mutant weakness
+
 ## Current Manual Acceptance Check
 
 For each scenario:
@@ -452,6 +582,7 @@ For each scenario:
 7. Parse the report into JSON for easier inspection.
 8. Run the comparator against the scenario expectations.
 9. Run the validation summary command when multiple scenarios have reports.
+10. Render the simple validation report.
 
 ## Future Automated Flow
 
@@ -468,9 +599,10 @@ The platform will:
 3. Upload generated repos to the configured source control provider.
 4. Wait for the user or automation to run `testable.cc` against each generated repo.
 5. Collect or import the `taxonomy-gate*.html` report.
-6. Parse the `taxonomy-gate*.html` report using the existing parser.
-7. Compare actual results to `TESTABLE_EXPECTATIONS.json` using the existing comparator.
-8. Produce an MVP validation report.
+6. Discover reports with `discover-reports`.
+7. Parse the `taxonomy-gate*.html` report using the existing parser.
+8. Compare actual results to `TESTABLE_EXPECTATIONS.json` using the existing comparator.
+9. Produce an MVP validation report using `render-report`.
 
 ## Product Features Still Needed
 
@@ -479,8 +611,9 @@ To match the target user workflow, the app still needs:
 - login/authentication
 - language selection UI
 - scenario selection UI
-- code generation trigger in the app
+- richer code generation controls in the app
 - GitHub/GitLab/Bitbucket repository publishing
 - source control credentials and permissions model
 - testable.cc report import or retrieval flow
 - final human-readable validation report screen
+

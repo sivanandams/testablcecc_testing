@@ -173,6 +173,12 @@ whitebox.python.duplication_clean
 whitebox.python.duplication_copy_paste
 whitebox.python.lint_clean
 whitebox.python.lint_violations
+whitebox.python.statement_coverage_complete
+whitebox.python.statement_coverage_gap
+whitebox.python.data_flow_safe
+whitebox.python.data_flow_gap
+whitebox.python.mutation_strong
+whitebox.python.mutation_weak
 ```
 
 Coverage:
@@ -184,6 +190,12 @@ Coverage:
 - negative-control copy-paste duplication risk
 - positive-control lint-clean static analysis code
 - negative-control lint/rule violation risk
+- positive-control high statement coverage code
+- negative-control statement coverage gap
+- positive-control safe data-flow coverage
+- negative-control data-flow gap and dead data risk
+- positive-control mutation-strong assertions
+- negative-control mutation-weak broad assertions
 
 ### Language Selection
 
@@ -333,7 +345,7 @@ Suggested first implementation:
 
 ### App Login and User Interface
 
-Status: Not started
+Status: Partially complete
 
 Needed for the target user workflow.
 
@@ -347,7 +359,23 @@ Responsibilities:
 - validation status
 - final report view
 
-This can be a thin UI over the current CLI/backend modules.
+Implemented:
+
+- local browser UI served by `python -m ui_app.server`
+- scenario queue view
+- generate-code action
+- generated repo self-test action
+- report discovery action
+- validation and report rendering action
+- simple Markdown report preview
+
+Pending:
+
+- login
+- language selector
+- scenario picker
+- source control upload status
+- direct report upload widget
 
 ### testable.cc Handoff
 
@@ -411,11 +439,13 @@ Remaining hardening:
 
 ### MVP Validation Report
 
-Status: Complete for JSON summary slice
+Status: Complete for JSON and simple Markdown report slice
 
 Implemented by:
 
 - `python -m testing_platform run-validation`
+- `python -m testing_platform render-report`
+- `python -m testing_platform run-validation --testable-reports-root ... --render-report ...`
 
 Output should include:
 
@@ -429,20 +459,15 @@ Output should include:
 - coverage mismatches
 - raw evidence summary
 
-Current output is JSON. A more human-readable Markdown or HTML report is still pending.
+Current output includes JSON validation summary and a simple Markdown validation report.
 
 ### More White Box Scenario Coverage
 
-Status: Pending
+Status: Deferred to backlog
 
-Need additional positive and negative scenarios for:
+Tracked in:
 
-- statement coverage gaps
-- mutation score weaknesses
-- all-defs coverage
-- all-uses coverage
-- code churn
-- dependency risk if testable.cc includes that in White Box validation
+- `docs/whitebox-scenario-backlog.md`
 
 ### Scenario Template System
 
@@ -464,17 +489,15 @@ templates/
 
 ### Local Test Execution of Generated Repos
 
-Status: Pending
+Status: Complete for Python MVP slice
 
-The generator creates Python projects and tests, but the engine does not yet run those tests itself.
-
-MVP option:
+The platform runs generated repo self-tests through:
 
 ```powershell
-python -m pytest generated-repos\<scenario>\tests
+python -m testing_platform self-test --generated-root generated-repos
 ```
 
-This is useful for confirming generated repos are syntactically and behaviorally valid before sending them to `testable.cc`.
+This confirms generated repos are syntactically and behaviorally valid before sending them to `testable.cc`.
 
 ### GitHub Push / Commit
 
@@ -492,21 +515,21 @@ git push origin main
 
 ## Recommended Next Steps
 
-1. Decide the first source control provider flow. Recommendation: GitHub first.
-2. Implement generated-repo publishing to GitHub.
-3. Decide report return flow from `testable.cc`: manual upload, file path, API, or webhook.
-4. Add a simple app/API layer around the existing generator, parser, comparator, and runner.
-5. Add more White Box scenarios after the first repo-upload-to-report-compare loop works.
+1. Use the local UI to record the MVP demo.
+2. Decide the first source control provider flow. Recommendation: GitHub first.
+3. Implement generated-repo publishing to GitHub.
+4. Decide report return flow from `testable.cc`: manual upload, file path, API, or webhook.
+5. Use `docs/whitebox-scenario-backlog.md` for remaining scenario expansion after the MVP demo.
 
 ## MVP Completion Estimate
 
 Current MVP completion:
 
 ```text
-Code Generation Engine foundation: 70%
-Testing Platform: 72%
-End-to-end CLI MVP: 70%
-Target app workflow MVP: 38%
+Code Generation Engine foundation: 85%
+Testing Platform: 78%
+End-to-end CLI MVP: 80%
+Target app workflow MVP: 48%
 ```
 
 The largest remaining product gaps are source control upload, app UI/login, and the report handoff from `testable.cc` back into this validation app.
